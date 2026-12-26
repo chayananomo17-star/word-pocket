@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#6558d3">
+<meta name="description" content="แอปแฟลชการ์ดคำศัพท์ ใช้งานได้ทั้งออนไลน์และออฟไลน์">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Word Pocket — แฟลชการ์ดคำศัพท์</title>
+<style>
+:root{--bg:#f5f4fb;--panel:#fff;--ink:#24213a;--muted:#77748b;--accent:#6558d3;--soft:#eeecff;--line:#e9e7f1;--green:#16845b;--red:#c14b5a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(135deg,#6558d3,#8d78ed);color:#fff;padding:24px 18px 30px;border-radius:0 0 26px 26px}
+.top{max-width:760px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-size:22px;font-weight:800;letter-spacing:-.4px}.sub{opacity:.88;font-size:13px;margin-top:4px}
+.status{font-size:12px;background:#ffffff25;border:1px solid #ffffff55;border-radius:99px;padding:7px 10px;white-space:nowrap}
+main{max-width:760px;margin:-12px auto 40px;padding:0 15px}
+.tabs{display:flex;gap:8px;background:#fff;padding:6px;border-radius:15px;box-shadow:0 5px 22px #30256b12}
+.tab{border:0;background:transparent;color:var(--muted);padding:11px 12px;border-radius:11px;flex:1;font-weight:700;font-size:14px}
+.tab.active{background:var(--soft);color:var(--accent)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:17px;margin-top:15px;box-shadow:0 5px 22px #30256b08}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.muted{color:var(--muted);font-size:13px}
+h2{font-size:17px;margin:0 0 12px}button,input,select,textarea{font:inherit}
+button{cursor:pointer}.btn{border:0;border-radius:12px;background:var(--accent);color:#fff;padding:11px 15px;font-weight:700}
+.btn.secondary{background:var(--soft);color:var(--accent)}.btn.ghost{background:#f4f3f8;color:#55516a}.btn.danger{background:#fff0f1;color:var(--red)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.flash{min-height:260px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:linear-gradient(145deg,#fbfaff,#f0eeff);border:1px solid #e4e0ff;border-radius:20px;padding:24px;cursor:pointer;user-select:none}
+.word{font-size:clamp(30px,8vw,44px);font-weight:800;overflow-wrap:anywhere}.meaning{font-size:clamp(21px,5vw,27px);font-weight:700}.hint{font-size:13px;color:var(--muted);margin-top:18px}
+.controls{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:15px}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);outline-color:var(--accent)}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#f8f7fc;padding:12px;border-radius:13px}.stat b{font-size:22px;display:block}
+.cardlist{display:flex;flex-direction:column;gap:8px;margin-top:12px}.item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid var(--line);border-radius:13px}
+.item strong{display:block}.item small{color:var(--muted)}
+.hidden{display:none!important}.progress{height:7px;background:#eceaf4;border-radius:9px;overflow:hidden;margin:12px 0}.progress span{display:block;height:100%;background:var(--accent);width:0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(min-width:600px){.panel{padding:22px}.flash{min-height:300px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><div class="brand">✦ Word Pocket</div><div class="sub">พกคลังคำศัพท์ไว้เรียนรู้ทุกที่</div></div><div class="status" id="network">กำลังตรวจสอบ…</div></div></header>
+<main>
+<nav class="tabs" aria-label="เมนูหลัก">
+<button class="tab active" data-tab="study">ทบทวน</button><button class="tab" data-tab="manage">คลังคำศัพท์</button><button class="tab" data-tab="stats">ความคืบหน้า</button>
+</nav>
+<section id="study" class="panel">
+<div class="row"><div><h2>แฟลชการ์ดของฉัน</h2><div class="muted" id="position">1 / 1 ใบ</div></div><select id="filter" style="width:auto;max-width:145px"><option value="all">คำศัพท์ทั้งหมด</option><option value="new">ยังไม่แม่น</option><option value="known">จำได้แล้ว</option></select></div>
+<div class="progress"><span id="bar"></span></div>
+<div class="flash" id="flash" role="button" tabindex="0" aria-label="แตะเพื่อพลิกบัตร"><div class="muted" id="sideLabel">ENGLISH</div><div class="word" id="front">hello</div><div class="hint" id="hint">แตะบัตรเพื่อดูคำแปล</div></div>
+<div class="controls"><button class="btn ghost" id="prev">← ก่อนหน้า</button><button class="btn secondary" id="flip">พลิกบัตร</button><button class="btn ghost" id="next">ถัดไป →</button></div>
+<div class="controls"><button class="btn danger" id="missed">× ยังจำไม่ได้</button><button class="btn" id="known">✓ จำได้แล้ว</button><button class="btn ghost" id="shuffle">สลับคำ</button></div>
+</section>
+<section id="manage" class="panel hidden">
+<h2>เพิ่มคำศัพท์ใหม่</h2>
+<label for="english">คำศัพท์ภาษาอังกฤษ</label><input id="english" placeholder="เช่น beautiful">
+<label for="thai">คำแปลภาษาไทย</label><input id="thai" placeholder="เช่น สวยงาม">
+<label for="example">ตัวอย่างประโยค (ไม่บังคับ)</label><input id="example" placeholder="เช่น What a beautiful day!">
+<div class="controls" style="justify-content:flex-start"><button class="btn" id="add">＋ เพิ่มคำศัพท์</button><button class="btn secondary" id="sample">เพิ่มชุดตัวอย่าง</button></div>
+<div class="row" style="margin-top:24px"><h2 style="margin:0">รายการคำศัพท์</h2><span class="muted" id="total">0 คำ</span></div>
+<input id="search" placeholder="ค้นหาคำศัพท์…" style="margin-top:12px">
+<div id="list" class="cardlist"></div>
+</section>
+<section id="stats" class="panel hidden">
+<h2>ความคืบหน้าการเรียน</h2><div class="grid">
+<div class="stat"><span class="muted">คำศัพท์ทั้งหมด</span><b id="sTotal">0</b></div>
+<div class="stat"><span class="muted">จำได้แล้ว</span><b id="sKnown">0</b></div>
+<div class="stat"><span class="muted">กำลังฝึก</span><b id="sNew">0</b></div>
+<div class="stat"><span class="muted">ความแม่นยำ</span><b id="sPercent">0%</b></div>
+</div>
+<p class="muted">ข้อมูลจะถูกบันทึกไว้ในอุปกรณ์นี้โดยอัตโนมัติ แม้ปิดแอปหรือไม่มีอินเทอร์เน็ต</p>
+<div class="controls" style="justify-content:flex-start"><button class="btn secondary" id="export">ส่งออกข้อมูล</button><button class="btn ghost" id="importBtn">นำเข้าข้อมูล</button><input id="importFile" type="file" accept="application/json" class="hidden"></div>
+</section>
+<footer>Word Pocket · ใช้งานออนไลน์และออฟไลน์ได้<br>ข้อมูลคำศัพท์เก็บไว้ในอุปกรณ์ของคุณ</footer>
+</main>
+<script>
+const KEY='word-pocket-cards-v1';
+const starter=[
+{id:1,en:'hello',th:'สวัสดี',ex:'Hello, how are you?',known:false},
+{id:2,en:'beautiful',th:'สวยงาม',ex:'What a beautiful day!',known:false},
+{id:3,en:'improve',th:'พัฒนา / ปรับปรุง',ex:'I want to improve my English.',known:false},
+{id:4,en:'journey',th:'การเดินทาง',ex:'Life is a long journey.',known:false},
+{id:5,en:'understand',th:'เข้าใจ',ex:'I understand the question.',known:false}
+];
+let cards=load(), index=0, flipped=false, order=[];
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY));return Array.isArray(v)?v:starter.slice()}catch{return starter.slice()}}
+function save(){localStorage.setItem(KEY,JSON.stringify(cards))}
+function current(){return order.length?cards.find(c=>c.id===order[index]):cards[index]}
+function filtered(){const f=document.getElementById('filter').value;return cards.filter(c=>f==='all'||(f==='known'?c.known:!c.known))}
+function rebuild(){order=filtered().map(c=>c.id);index=Math.min(index,Math.max(0,order.length-1));render()}
+function render(){
+ const c=current(), n=order.length;
+ document.getElementById('position').textContent=n?`${index+1} / ${n} ใบ`:'ไม่มีคำศัพท์ในหมวดนี้';
+ document.getElementById('front').textContent=c?(flipped?c.th:c.en):'ยังไม่มีบัตร';
+ document.getElementById('sideLabel').textContent=c?(flipped?'ภาษาไทย':'ENGLISH'):'WORD POCKET';
+ document.getElementById('hint').textContent=c?(flipped?(c.ex||'แตะเพื่อกลับด้าน'):'แตะบัตรเพื่อดูคำแปล'):'เพิ่มคำศัพท์ในคลังเพื่อเริ่มเรียน';
+ document.getElementById('bar').style.width=n?`${(index+1)/n*100}%`:'0%';
+ document.getElementById('prev').disabled=!n;document.getElementById('next').disabled=!n;
+ document.getElementById('known').disabled=!c;document.getElementById('missed').disabled=!c;
+ renderList();renderStats();
+}
+function move(d){if(!order.length)return;index=(index+d+order.length)%order.length;flipped=false;render()}
+function mark(v){const c=current();if(!c)return;c.known=v;save();move(1);render()}
+function renderList(){
+ const q=(document.getElementById('search').value||'').toLowerCase();
+ const list=document.getElementById('list');list.innerHTML='';
+ cards.filter(c=>(c.en+' '+c.th).toLowerCase().includes(q)).forEach(c=>{
+ const el=document.createElement('div');el.className='item';
+ const info=document.createElement('div');info.innerHTML=`<strong></strong><small></small>`;info.querySelector('strong').textContent=c.en;info.querySelector('small').textContent=c.th+(c.known?' · จำได้แล้ว':' · กำลังฝึก');
+ const del=document.createElement('button');del.className='btn danger';del.textContent='ลบ';del.onclick=()=>{if(confirm('ลบคำศัพท์นี้หรือไม่?')){cards=cards.filter(x=>x.id!==c.id);save();rebuild()}};
+ el.append(info,del);list.append(el)
+ });
+ document.getElementById('total').textContent=cards.length+' คำ';
+}
+function renderStats(){const k=cards.filter(c=>c.known).length,t=cards.length;document.getElementById('sTotal').textContent=t;document.getElementById('sKnown').textContent=k;document.getElementById('sNew').textContent=t-k;document.getElementById('sPercent').textContent=(t?Math.round(k/t*100):0)+'%'}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['study','manage','stats'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==b.dataset.tab));});
+document.getElementById('flash').onclick=()=>{if(current()){flipped=!flipped;render()}};
+document.getElementById('flash').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();document.getElementById('flash').click()}};
+document.getElementById('flip').onclick=()=>document.getElementById('flash').click();
+document.getElementById('prev').onclick=()=>move(-1);document.getElementById('next').onclick=()=>move(1);
+document.getElementById('known').onclick=()=>mark(true);document.getElementById('missed').onclick=()=>mark(false);
+document.getElementById('shuffle').onclick=()=>{order.sort(()=>Math.random()-.5);index=0;flipped=false;render()};
+document.getElementById('filter').onchange=()=>{index=0;rebuild()};
+document.getElementById('search').oninput=renderList;
+document.getElementById('add').onclick=()=>{const en=document.getElementById('english').value.trim(),th=document.getElementById('thai').value.trim(),ex=document.getElementById('example').value.trim();if(!en||!th){alert('กรุณากรอกคำศัพท์และคำแปล');return}cards.push({id:Date.now(),en,th,ex,known:false});save();['english','thai','example'].forEach(id=>document.getElementById(id).value='');rebuild();alert('เพิ่มคำศัพท์แล้ว')};
+document.getElementById('sample').onclick=()=>{const extras=[['Monday','วันจันทร์'],['Tuesday','วันอังคาร'],['Wednesday','วันพุธ'],['Thursday','วันพฤหัสบดี'],['Friday','วันศุกร์'],['Saturday','วันเสาร์'],['Sunday','วันอาทิตย์']];extras.forEach(([en,th])=>{if(!cards.some(c=>c.en.toLowerCase()===en.toLowerCase()))cards.push({id:Date.now()+Math.random(),en,th,ex:'',known:false})});save();rebuild()};
+document.getElementById('export').onclick=()=>{const blob=new Blob([JSON.stringify(cards,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='word-pocket-backup.json';a.click();URL.revokeObjectURL(a.href)};
+document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();
+document.getElementById('importFile').onchange=async e=>{try{const data=JSON.parse(await e.target.files[0].text());if(!Array.isArray(data)||!data.every(c=>c.en&&c.th))throw Error();cards=data;save();rebuild();alert('นำเข้าข้อมูลสำเร็จ')}catch{alert('ไฟล์ไม่ถูกต้อง')}e.target.value=''};
+function net(){const on=navigator.onLine;document.getElementById('network').textContent=on?'● ออนไลน์':'● ออฟไลน์';}
+window.addEventListener('online',net);window.addEventListener('offline',net);
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+net();rebuild();
+</script>
+</body></html>
